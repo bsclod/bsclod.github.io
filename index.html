@@ -62,6 +62,70 @@
   ul.plain a { color: var(--accent); }
   .muted { color: var(--muted); }
 
+  /* ---- Teaching philosophy + hierarchy ---- */
+  .philosophy p { margin: 0 0 14px; max-width: 66ch; }
+  .philosophy p.lede {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.25rem; line-height: 1.45; color: var(--ink);
+    border-left: 3px solid var(--accent); padding-left: 14px; margin-bottom: 18px;
+  }
+  .hierarchy {
+    /* wider than the text column on large screens, like a full-width figure */
+    width: min(980px, calc(100vw - 32px));
+    position: relative; left: 50%; transform: translateX(-50%);
+    margin: 28px 0 8px;
+  }
+  .philosophy .hierarchy p { max-width: none; }
+  .hierarchy-title {
+    font-weight: 700; font-size: 1.2rem; text-align: center; margin: 0 0 12px;
+  }
+  .hierarchy ol { list-style: none; padding: 0; margin: 0; }
+  .level {
+    --i: 0;
+    position: relative; margin-bottom: 8px;
+  }
+  /* Grey band behind the text: ends on a slant that follows the pyramid's right edge */
+  .level::before {
+    content: ""; position: absolute; inset: 0;
+    background: #f1f0ee; border-radius: 6px 0 0 6px;
+    clip-path: polygon(0 0, calc(71% + var(--i) * 5.8%) 0, calc(71% + (var(--i) + 1) * 5.8%) 100%, 0 100%);
+  }
+  .level .txt { position: relative; z-index: 1; padding: 12px 16px; max-width: 60%; }
+  .level h3 { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.25; color: var(--title); }
+  .level ul { margin: 0; padding-left: 18px; font-size: 0.95rem; color: #2f2f36; }
+  .level li { margin: 2px 0; }
+  /* One pyramid split into five bands. Apex sits at 71% of the row width and the
+     base spans 42%-100%; band i (0 = top) runs from i/5 to (i+1)/5 of the way down. */
+  .level .shape {
+    position: absolute; inset: 0;
+    background: var(--fill);
+    clip-path: polygon(calc(71% - var(--i) * 5.8%) 0, calc(71% + var(--i) * 5.8%) 0,
+                       calc(71% + (var(--i) + 1) * 5.8%) 100%, calc(71% - (var(--i) + 1) * 5.8%) 100%);
+  }
+  .l-inspire   { --i: 0; --fill: #ebc8c8; --title: #a83232; }
+  .l-empower   { --i: 1; --fill: #f6d8bf; --title: #c4621f; }
+  .l-relevant  { --i: 2; --fill: #f8ecc4; --title: #9a7406; }
+  .l-access    { --i: 3; --fill: #cce2f5; --title: #3f73ab; }
+  .l-clear     { --i: 4; --fill: #cfe9e7; --title: #2f7f77; }
+  @media (max-width: 700px) {
+    .hierarchy { width: auto; left: 0; transform: none; }
+    .level { border-left: 6px solid var(--title); border-radius: 6px; overflow: hidden; }
+    .level::before { clip-path: none; border-radius: 0; }
+    .level .txt { max-width: none; }
+    .level .shape { display: none; }
+  }
+
+  .feature { display: flex; align-items: center; gap: 22px; }
+  .feature p { margin: 0; }
+  .feature a { color: var(--accent); }
+  a.feature-logo { flex: 0 0 auto; display: block; line-height: 0; border-radius: 4px; transition: opacity 0.15s, transform 0.15s; }
+  a.feature-logo:hover { opacity: 0.85; transform: translateY(-1px); }
+  a.feature-logo img { width: 170px; height: auto; }
+  @media (max-width: 520px) {
+    .feature { flex-direction: column; align-items: flex-start; gap: 12px; }
+    a.feature-logo img { width: 150px; }
+  }
+
   footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 <script src="analytics.js"></script>
@@ -71,7 +135,7 @@
 
   <header>
     <h1>Dr. Ben Sclodnick</h1>
-    <p class="role">Assistant Professor (Teaching Stream) · Department of Psychology, Neuroscience and Behaviour · McMaster University</p>
+    <p class="role">Assistant Professor (Teaching Stream) · Department of Psychology, Neuroscience &amp; Behaviour · McMaster University</p>
     <p class="bio">
       I’m a cognitive psychologist who studies learning, memory, and attention. I teach statistics,
       human memory, and science communication, and I build interactive tools that help students
@@ -83,6 +147,7 @@
       <a href="mailto:sclodnbc@mcmaster.ca" data-goatcounter-click="home/email" data-goatcounter-title="Homepage: clicked email">Email</a>
     </div>
   </header>
+
 
   <section>
     <h2>Teaching tools</h2>
@@ -102,14 +167,88 @@
     </div>
   </section>
 
+  <section class="philosophy" id="teaching-philosophy">
+    <h2>Teaching philosophy</h2>
+    <p class="lede">I aim to inspire students to be the best versions of themselves and to empower them to become self-directed learners.</p>
+    <p>
+      The hierarchy below is a succinct list of the considerations I make when designing and implementing a course:
+      the foundation represents the minimum requirements (my courses should be organized, transparent, and fair),
+      and the higher levels represent teaching excellence. I do not claim to have mastered every principle, but it is
+      the guide I return to whenever I work on a course.
+    </p>
+
+    <figure class="hierarchy" aria-labelledby="hier-title">
+      <p class="hierarchy-title" id="hier-title">Hierarchy of Teaching Principles</p>
+      <ol aria-label="Hierarchy of Teaching Principles, from the top of the pyramid down to its foundation">
+        <li class="level l-inspire">
+          <div class="txt">
+            <h3>Inspire</h3>
+            <ul>
+              <li>Am I setting the example for what I hope to see in my students?</li>
+              <li>How can I ignite a spark in my students to take a chance at being the best versions of themselves?</li>
+            </ul>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+        </li>
+        <li class="level l-empower">
+          <div class="txt">
+            <h3>Empowering Self-directed Learning</h3>
+            <ul>
+              <li>Are students learning how to lead their own education?</li>
+              <li>Is “chasing grades” interfering with meaningful learning in this course?</li>
+              <li>Do any assessments allow students to integrate personal goals?</li>
+            </ul>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+        </li>
+        <li class="level l-relevant">
+          <div class="txt">
+            <h3>Relevant and Applicable</h3>
+            <ul>
+              <li>Will these learning experiences extend beyond this course?</li>
+              <li>Are we developing skills that cannot be replaced by AI?</li>
+              <li>Does the content relate to students’ career goals?</li>
+            </ul>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+        </li>
+        <li class="level l-access">
+          <div class="txt">
+            <h3>Accessible and Engaging</h3>
+            <ul>
+              <li>Am I meeting the students at the right difficulty level?</li>
+              <li>Am I prompting engagement &amp; discussion?</li>
+              <li>Do the students feel like they are <em>part</em> of the course?</li>
+            </ul>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+        </li>
+        <li class="level l-clear">
+          <div class="txt">
+            <h3>Clear and Organized</h3>
+            <ul>
+              <li>Do students know what is expected from them?</li>
+              <li>Does the course have a clear, cohesive plan?</li>
+              <li>Could anything feel unfair to students?</li>
+            </ul>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+        </li>
+      </ol>
+    </figure>
+  </section>
+
   <section>
     <h2>Beyond the classroom</h2>
-    <ul class="plain">
-      <li>
+    <div class="feature">
+      <a class="feature-logo" href="https://psychologylive.ca" data-goatcounter-click="home/psychology-live-logo" data-goatcounter-title="Homepage: Psychology LIVE logo">
+        <img src="psychology-live-logo.png" width="480" height="231" alt="Psychology LIVE">
+      </a>
+      <p>
         <strong><a href="https://psychologylive.ca" data-goatcounter-click="home/psychology-live" data-goatcounter-title="Homepage: Psychology LIVE link">Psychology LIVE</a></strong>:
         <span class="muted">co-founder and host of a public talk series that brings psychology research to a general audience.</span>
-      </li>
-    </ul>
+      </p>
+    </div>
   </section>
 
   <footer>
