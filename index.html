@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr. Ben Sclodnick · Teaching tools and CV</title>
+<meta name="description" content="Dr. Ben Sclodnick, cognitive psychologist and teaching-stream Assistant Professor at McMaster University. Interactive teaching tools for statistics and more.">
+<style>
+  :root {
+    --ink: #1d1d22;
+    --muted: #5f5f6a;
+    --line: #e4e2dc;
+    --bg: #fbfaf7;
+    --card: #ffffff;
+    --accent: #7A003C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 40px; }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-weight: 600; font-size: 2.3rem; letter-spacing: -0.015em; line-height: 1.15;
+    margin: 0 0 6px;
+  }
+  .role { color: var(--muted); margin: 0 0 22px; font-size: 1.02rem; }
+  .bio { font-size: 1.08rem; margin: 0 0 18px; max-width: 62ch; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
+  .links a {
+    font-size: 0.93rem; text-decoration: none; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 6px 14px;
+  }
+  .links a.primary { background: var(--accent); color: #fff; }
+  .links a:hover { opacity: 0.85; }
+
+  h2 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-weight: 650; margin: 0 0 14px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  section { margin-bottom: 40px; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  a.tool {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 18px 16px; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  a.tool:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  .tool h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .tool p { margin: 0 0 10px; color: #3c3c44; font-size: 0.95rem; }
+  .tag { font-size: 0.78rem; color: var(--muted); }
+  .go { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  ul.plain li:last-child { border-bottom: none; }
+  ul.plain a { color: var(--accent); }
+  .muted { color: var(--muted); }
+
+  footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+<script src="analytics.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Dr. Ben Sclodnick</h1>
+    <p class="role">Assistant Professor (Teaching Stream) · Department of Psychology, Neuroscience &amp; Behaviour · McMaster University</p>
+    <p class="bio">
+      I’m a cognitive psychologist who studies learning, memory, and attention. I teach statistics,
+      human memory, and science communication, and I build interactive tools that help students
+      see how hard ideas work.
+    </p>
+    <div class="links">
+      <!-- Upload your CV to this repo as cv.pdf and this button will work. -->
+      <a class="primary" href="cv.pdf" data-goatcounter-click="home/cv" data-goatcounter-title="Homepage: opened CV">CV (PDF)</a>
+      <a href="mailto:sclodnbc@mcmaster.ca" data-goatcounter-click="home/email" data-goatcounter-title="Homepage: clicked email">Email</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Teaching tools</h2>
+    <div class="tools">
+      <a class="tool" href="anova-demo/">
+        <h3>ANOVA, step by step</h3>
+        <p>An animated build of a two-way ANOVA table. Watch each effect, the error term, and the total get computed from the cell means, and see why effects sum to zero.</p>
+        <span class="tag">Statistics · for students</span><br>
+        <span class="go">Open the demo →</span>
+      </a>
+      <a class="tool" href="grade-table/">
+        <h3>Points → percentage → letter grade</h3>
+        <p>Enter an assignment’s total and scoring increment to see every possible score as a percentage and letter grade on the McMaster 12-point scale.</p>
+        <span class="tag">Grading · for instructors and TAs</span><br>
+        <span class="go">Open the tool →</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Beyond the classroom</h2>
+    <ul class="plain">
+      <li>
+        <strong><a href="https://psychologylive.ca" data-goatcounter-click="home/psychology-live" data-goatcounter-title="Homepage: Psychology LIVE link">Psychology LIVE</a></strong>:
+        <span class="muted">co-founder and host of a public talk series that brings psychology research to a general audience.</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    © <span id="yr"></span> Ben Sclodnick. Tools are free to use and share.
+    This site counts visits anonymously with GoatCounter (no cookies, no personal data).
+  </footer>
+
+</div>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>
