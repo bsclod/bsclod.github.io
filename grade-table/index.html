@@ -132,8 +132,17 @@
     }
   }
   .credit { margin-top: 8px; }
+  .grid2 > section { min-width: 0; overflow-x: auto; }
+  @media (max-width: 520px) {
+    main { padding: 12px; }
+    .card { padding: 14px; }
+    th, td { padding: 5px 7px; }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    #cutoffTable th:nth-child(2), #cutoffTable td:nth-child(2) { display: none; }
+  }
 </style>
 <script src="../analytics.js"></script>
+<script src="../site-bar.js" defer></script>
 </head>
 <body>
 <header>
