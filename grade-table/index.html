@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points to Letter Grade Table (McMaster 12-point scale)</title>
+<meta name="description" content="Enter an assignment's total points and scoring increment to see every possible score as a percentage and letter grade on the McMaster 12-point scale.">
+<style>
+  :root {
+    --accent: #7A003C;
+    --accent-soft: #f6e9ef;
+    --ink: #1f1f24;
+    --muted: #63636e;
+    --line: #e3e3e8;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --a: #e6f4ea;
+    --b: #e8f0fb;
+    --c: #fff6dc;
+    --d: #fdebdc;
+    --f: #fbe3e3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 22px 20px 18px;
+  }
+  header h1 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; opacity: 0.85; font-size: 0.95rem; }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px 18px;
+    align-items: end;
+  }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+  label .hint { font-weight: 400; color: var(--muted); }
+  input[type=number], select {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 1rem;
+    border: 1px solid #c9c9d1;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input[type=number]:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  .error { color: #b00020; font-size: 0.9rem; margin-top: 10px; min-height: 1.2em; }
+
+  .lookup {
+    display: flex; gap: 14px; align-items: end; flex-wrap: wrap;
+  }
+  .lookup > div:first-child { width: 170px; }
+  .lookup-result {
+    font-size: 1.05rem; padding: 9px 0;
+  }
+  .lookup-result strong { font-size: 1.25rem; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  button {
+    font: inherit; font-size: 0.9rem;
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: #fff;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-soft); }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:hover { background: #5e002e; }
+  .toast { font-size: 0.85rem; color: var(--muted); align-self: center; }
+
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .sub { color: var(--muted); font-size: 0.88rem; margin: -4px 0 12px; }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: #fff; position: sticky; top: 0; }
+  td.letter, th.letter { text-align: center; font-weight: 650; }
+  tr.band-A td { background: var(--a); }
+  tr.band-B td { background: var(--b); }
+  tr.band-C td { background: var(--c); }
+  tr.band-D td { background: var(--d); }
+  tr.band-F td { background: var(--f); }
+  tr.boundary td { border-top: 2px solid #9a9aa5; }
+
+  .grid2 { display: grid; grid-template-columns: minmax(330px, 400px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .table-wrap { max-height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .cols-2 { columns: 2; column-gap: 0; }
+
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; padding: 10px 20px 30px; }
+  footer a { color: var(--accent); }
+
+  .print-title { display: none; }
+  @media print {
+    header, .controls-card, .lookup-card, .actions, footer, .no-print { display: none !important; }
+    body { background: #fff; }
+    main { padding: 0; max-width: none; }
+    .card { border: none; padding: 0; }
+    .print-title { display: block; font-size: 14pt; font-weight: 700; margin-bottom: 6px; }
+    .grid2 { grid-template-columns: 1fr 2fr; }
+    .table-wrap { max-height: none; overflow: visible; border: none; }
+    th { position: static; }
+    th, td { padding: 2px 6px; font-size: 9pt; }
+    tr { break-inside: avoid; }
+    tr.band-A td, tr.band-B td, tr.band-C td, tr.band-D td, tr.band-F td {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+  }
+  .credit { margin-top: 8px; }
+</style>
+<script src="../analytics.js"></script>
+</head>
+<body>
+<header>
+  <h1>Points → Percentage → Letter Grade</h1>
+  <p>Every possible score on an assignment, on the McMaster 12-point scale.</p>
+</header>
+
+<main>
+  <section class="card controls-card">
+    <div class="controls">
+      <div>
+        <label for="total">Total points</label>
+        <input id="total" type="number" min="0" step="any" value="20" inputmode="decimal">
+      </div>
+      <div>
+        <label for="step">Smallest increment <span class="hint">(e.g. 1, 0.5, 0.25)</span></label>
+        <input id="step" type="number" min="0" step="any" value="0.5" inputmode="decimal">
+      </div>
+      <div>
+        <label for="rounding">Rounding before letter</label>
+        <select id="rounding">
+          <option value="none">None (84.9% is an A−)</option>
+          <option value="0">Nearest whole % (84.5% → 85% → A)</option>
+          <option value="1">Nearest 0.1%</option>
+        </select>
+      </div>
+      <div>
+        <label for="order">Order</label>
+        <select id="order">
+          <option value="desc">Highest score first</option>
+          <option value="asc">Lowest score first</option>
+        </select>
+      </div>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </section>
+
+  <section class="card lookup-card">
+    <div class="lookup">
+      <div>
+        <label for="lookup">Quick lookup: a single score</label>
+        <input id="lookup" type="number" step="any" placeholder="e.g. 41.5" inputmode="decimal">
+      </div>
+      <div class="lookup-result" id="lookupResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="copyBtn" type="button">Copy table (paste into Excel)</button>
+    <button id="csvBtn" type="button">Download CSV</button>
+    <button id="linkBtn" type="button">Copy link to these settings</button>
+    <button id="printBtn" type="button">Print / save PDF</button>
+    <span class="toast" id="toast"></span>
+  </div>
+
+  <div class="print-title" id="printTitle"></div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Minimum score for each grade</h2>
+      <p class="sub" id="cutoffSub"></p>
+      <table id="cutoffTable">
+        <thead><tr><th class="letter">Grade</th><th>Grade pts</th><th>% range</th><th>Min score</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>All possible scores</h2>
+      <p class="sub" id="allSub"></p>
+      <div class="table-wrap">
+        <table id="scoreTable">
+          <thead><tr><th>Score</th><th>Percent</th><th class="letter">Letter</th><th>Grade pts</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Uses McMaster's undergraduate 12-point scale (A+ 90–100, A 85–89, A− 80–84, B+ 77–79, B 73–76, B− 70–72,
+  C+ 67–69, C 63–66, C− 60–62, D+ 57–59, D 53–56, D− 50–52, F 0–49). Not an official McMaster tool;
+  check your course outline for any course-specific policy.
+  <div class="credit">Made by Dr. Ben Sclodnick, McMaster University · <a href="../">More teaching tools</a></div>
+</footer>
+
+<script>
+// ---- Grading scale --------------------------------------------------------
+// Edit this list to use a different scale. `min` is the lowest percentage
+// (inclusive) that earns the grade. Keep it sorted from highest to lowest.
+const SCALE = [
+  { letter: "A+", min: 90, gp: 12 },
+  { letter: "A",  min: 85, gp: 11 },
+  { letter: "A-", min: 80, gp: 10 },
+  { letter: "B+", min: 77, gp: 9 },
+  { letter: "B",  min: 73, gp: 8 },
+  { letter: "B-", min: 70, gp: 7 },
+  { letter: "C+", min: 67, gp: 6 },
+  { letter: "C",  min: 63, gp: 5 },
+  { letter: "C-", min: 60, gp: 4 },
+  { letter: "D+", min: 57, gp: 3 },
+  { letter: "D",  min: 53, gp: 2 },
+  { letter: "D-", min: 50, gp: 1 },
+  { letter: "F",  min: 0,  gp: 0 },
+];
+const MAX_ROWS = 5000;
+const EPS = 1e-9; // guards against floating-point error at exact boundaries
+
+const $ = id => document.getElementById(id);
+const pretty = l => l.replace("-", "−"); // typographic minus for display
+
+function decimalsOf(x) {
+  const s = String(x);
+  if (s.includes("e-")) return parseInt(s.split("e-")[1], 10);
+  const i = s.indexOf(".");
+  return i === -1 ? 0 : s.length - i - 1;
+}
+
+function roundTo(x, d) {
+  const f = Math.pow(10, d);
+  return Math.round((x + Number.EPSILON) * f) / f;
+}
+
+function gradeFor(pct, rounding) {
+  const p = rounding === "none" ? pct : roundTo(pct, parseInt(rounding, 10));
+  for (const g of SCALE) if (p + EPS >= g.min) return g;
+  return SCALE[SCALE.length - 1];
+}
+
+function readSettings() {
+  return {
+    total: parseFloat($("total").value),
+    step: parseFloat($("step").value),
+    rounding: $("rounding").value,
+    order: $("order").value,
+  };
+}
+
+function validate(s) {
+  if (!isFinite(s.total) || s.total <= 0) return "Enter a total greater than 0.";
+  if (!isFinite(s.step) || s.step <= 0) return "Enter an increment greater than 0.";
+  if (s.step > s.total) return "The increment can't be larger than the total.";
+  const n = Math.floor(s.total / s.step + EPS) + 1;
+  if (n > MAX_ROWS) return `That would make ${n.toLocaleString()} rows. Use a larger increment (limit ${MAX_ROWS.toLocaleString()}).`;
+  return "";
+}
+
+let currentRows = [];
+let currentSettings = null;
+
+function build() {
+  const s = readSettings();
+  const err = validate(s);
+  $("error").textContent = err;
+  const scoreBody = $("scoreTable").querySelector("tbody");
+  const cutBody = $("cutoffTable").querySelector("tbody");
+  if (err) {
+    scoreBody.innerHTML = ""; cutBody.innerHTML = "";
+    $("cutoffSub").textContent = ""; $("allSub").textContent = "";
+    currentRows = []; currentSettings = null;
+    updateLookup();
+    return;
+  }
+
+  const sd = Math.max(decimalsOf(s.step), decimalsOf(s.total));
+  const n = Math.floor(s.total / s.step + EPS);
+  const rows = [];
+  for (let i = 0; i <= n; i++) {
+    const score = roundTo(i * s.step, sd);
+    const pct = score / s.total * 100;
+    rows.push({ score, pct, grade: gradeFor(pct, s.rounding) });
+  }
+  // Include the total itself if the increment doesn't divide evenly into it.
+  if (rows[rows.length - 1].score < s.total - EPS) {
+    rows.push({ score: s.total, pct: 100, grade: gradeFor(100, s.rounding) });
+  }
+
+  currentRows = rows;
+  currentSettings = { ...s, sd };
+
+  // Minimum score per grade (from the actual achievable scores)
+  const minByLetter = {};
+  for (const r of rows) {
+    if (!(r.grade.letter in minByLetter)) minByLetter[r.grade.letter] = r;
+  }
+  cutBody.innerHTML = SCALE.map((g, idx) => {
+    const top = idx === 0 ? 100 : SCALE[idx - 1].min - 1;
+    const range = idx === 0 ? `${g.min}–100` : `${g.min}–${top}`;
+    const r = minByLetter[g.letter];
+    const band = g.letter[0];
+    const minCell = r ? `${fmtScore(r.score, sd)} <span style="color:var(--muted)">(${r.pct.toFixed(1)}%)</span>` : `<span style="color:var(--muted)">not possible</span>`;
+    return `<tr class="band-${band}"><td class="letter">${pretty(g.letter)}</td><td>${g.gp}</td><td>${range}</td><td>${minCell}</td></tr>`;
+  }).join("");
+
+  const roundingText = { none: "no rounding", "0": "percent rounded to the nearest whole number", "1": "percent rounded to the nearest 0.1" }[s.rounding];
+  $("cutoffSub").textContent = `Out of ${fmtScore(s.total, sd)}, in steps of ${s.step}; ${roundingText}.`;
+  $("allSub").textContent = `${rows.length.toLocaleString()} possible scores. A heavier line marks each change of letter grade.`;
+  $("printTitle").textContent = `Grade table: out of ${fmtScore(s.total, sd)} (steps of ${s.step}, ${roundingText})`;
+
+  const ordered = s.order === "desc" ? [...rows].reverse() : rows;
+  let prev = null;
+  scoreBody.innerHTML = ordered.map(r => {
+    const boundary = prev !== null && prev !== r.grade.letter ? " boundary" : "";
+    prev = r.grade.letter;
+    return `<tr class="band-${r.grade.letter[0]}${boundary}"><td>${fmtScore(r.score, sd)}</td><td>${r.pct.toFixed(2)}%</td><td class="letter">${pretty(r.grade.letter)}</td><td>${r.grade.gp}</td></tr>`;
+  }).join("");
+
+  updateLookup();
+}
+
+function fmtScore(x, sd) { return x.toFixed(sd); }
+
+function updateLookup() {
+  const out = $("lookupResult");
+  const v = parseFloat($("lookup").value);
+  if (!currentSettings || !isFinite(v)) { out.innerHTML = ""; return; }
+  const pct = v / currentSettings.total * 100;
+  const g = gradeFor(pct, currentSettings.rounding);
+  const over = v > currentSettings.total ? ` <span style="color:var(--muted)">(above the total)</span>` : "";
+  out.innerHTML = `${v} / ${fmtScore(currentSettings.total, currentSettings.sd)} = <strong>${pct.toFixed(2)}%</strong> → <strong>${pretty(g.letter)}</strong> (${g.gp} grade pts)${over}`;
+}
+
+// ---- Export ---------------------------------------------------------------
+function tableRows() {
+  const s = currentSettings;
+  const ordered = s.order === "desc" ? [...currentRows].reverse() : currentRows;
+  return ordered.map(r => [fmtScore(r.score, s.sd), r.pct.toFixed(2), r.grade.letter, r.grade.gp]);
+}
+const HEADER = ["Score", "Percent", "Letter", "Grade points"];
+
+function flash(msg) {
+  $("toast").textContent = msg;
+  clearTimeout(flash.t);
+  flash.t = setTimeout(() => $("toast").textContent = "", 2500);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    flash(okMsg);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); flash(okMsg); } catch (e2) { flash("Couldn't copy — try Download CSV."); }
+    ta.remove();
+  }
+}
+
+$("copyBtn").addEventListener("click", () => {
+  if (!currentSettings) return;
+  const tsv = [HEADER, ...tableRows()].map(r => r.join("\t")).join("\n");
+  copyText(tsv, "Copied. Paste into Excel or Sheets.");
+  trackEvent("grade-table/copy", "Grade table: copied table");
+});
+
+$("csvBtn").addEventListener("click", () => {
+  if (!currentSettings) return;
+  const csv = [HEADER, ...tableRows()].map(r => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `grade-table-out-of-${currentSettings.total}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  trackEvent("grade-table/csv", "Grade table: downloaded CSV");
+});
+
+$("linkBtn").addEventListener("click", () => {
+  if (!currentSettings) return;
+  copyText(settingsUrl(currentSettings), "Link copied.");
+  trackEvent("grade-table/link", "Grade table: copied link");
+});
+$("printBtn").addEventListener("click", () => {
+  trackEvent("grade-table/print", "Grade table: printed");
+  window.print();
+});
+
+// ---- URL settings (so a link opens with the same values) -----------------
+// The page address is left alone, so editing the default values in the HTML
+// takes effect on reload. Links only carry settings when copied with the button.
+function settingsUrl(s) {
+  const p = new URLSearchParams({ total: s.total, step: s.step });
+  if (s.rounding !== "none") p.set("round", s.rounding);
+  if (s.order !== "desc") p.set("order", s.order);
+  return location.origin + location.pathname + "?" + p.toString();
+}
+
+function loadFromUrl() {
+  const p = new URLSearchParams(location.search);
+  if (p.has("total")) $("total").value = p.get("total");
+  if (p.has("step")) $("step").value = p.get("step");
+  if (["none", "0", "1"].includes(p.get("round"))) $("rounding").value = p.get("round");
+  if (["asc", "desc"].includes(p.get("order"))) $("order").value = p.get("order");
+}
+
+["total", "step"].forEach(id => $(id).addEventListener("input", build));
+["rounding", "order"].forEach(id => $(id).addEventListener("change", build));
+$("lookup").addEventListener("input", updateLookup);
+
+loadFromUrl();
+build();
+</script>
+</body>
+</html>
