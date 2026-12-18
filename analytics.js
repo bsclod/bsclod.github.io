@@ -6,7 +6,7 @@
 //      Your dashboard will then be at https://sclodnick.goatcounter.com
 //   2. Type that code between the quotes below and commit.
 // Leave it empty ("") to turn counting off everywhere.
-var GOATCOUNTER_CODE = "";
+var GOATCOUNTER_CODE = "bsclod";
 
 (function () {
   // Pages call trackEvent("name") to count a button press or similar.

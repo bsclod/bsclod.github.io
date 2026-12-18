@@ -44,13 +44,15 @@
     padding-bottom: 8px; border-bottom: 1px solid var(--line);
   }
   section { margin-bottom: 40px; }
-  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   a.tool {
     display: block; text-decoration: none; color: inherit;
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 18px 18px 16px; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
   }
   a.tool:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+  a.tool { display: flex; flex-direction: column; }
+  .tool .tag { margin-top: auto; padding-top: 4px; }
   .tool h3 { margin: 0 0 6px; font-size: 1.05rem; }
   .tool p { margin: 0 0 10px; color: #3c3c44; font-size: 0.95rem; }
   .tag { font-size: 0.78rem; color: var(--muted); }
@@ -126,6 +128,17 @@
     a.feature-logo img { width: 150px; }
   }
 
+  /* ---- Intro with photo ---- */
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+  .headshot {
+    width: 200px; height: auto; border-radius: 12px; margin-top: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  @media (max-width: 640px) {
+    .intro { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .headshot { grid-row: 1; width: 160px; margin-top: 0; }
+  }
+
   footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 <script src="analytics.js"></script>
@@ -133,7 +146,8 @@
 <body>
 <div class="wrap">
 
-  <header>
+  <header class="intro">
+    <div class="intro-text">
     <h1>Dr. Ben Sclodnick</h1>
     <p class="role">Assistant Professor (Teaching Stream) · Department of Psychology, Neuroscience &amp; Behaviour · McMaster University</p>
     <p class="bio">
@@ -146,6 +160,9 @@
       <a class="primary" href="cv.pdf" data-goatcounter-click="home/cv" data-goatcounter-title="Homepage: opened CV">CV (PDF)</a>
       <a href="mailto:sclodnbc@mcmaster.ca" data-goatcounter-click="home/email" data-goatcounter-title="Homepage: clicked email">Email</a>
     </div>
+    </div>
+    <img class="headshot" src="headshot.jpg" width="1507" height="1752"
+         alt="Ben Sclodnick holding up a printed meme of himself that reads “yeah i be / i be doing stats”">
   </header>
 
 
@@ -155,13 +172,19 @@
       <a class="tool" href="anova-demo/">
         <h3>ANOVA, step by step</h3>
         <p>An animated build of a two-way ANOVA table. Watch each effect, the error term, and the total get computed from the cell means, and see why effects sum to zero.</p>
-        <span class="tag">Statistics · for students</span><br>
+        <span class="tag">Statistics · for students</span>
         <span class="go">Open the demo →</span>
+      </a>
+      <a class="tool" href="grade-dist/">
+        <h3>Grade distribution plot maker</h3>
+        <p>Paste a column of grades from Excel and get a letter-grade bar chart, ready to download for slides or a class announcement. Grades never leave your computer.</p>
+        <span class="tag">Grading · for instructors and TAs</span>
+        <span class="go">Open the tool →</span>
       </a>
       <a class="tool" href="grade-table/">
         <h3>Points → percentage → letter grade</h3>
         <p>Enter an assignment’s total and scoring increment to see every possible score as a percentage and letter grade on the McMaster 12-point scale.</p>
-        <span class="tag">Grading · for instructors and TAs</span><br>
+        <span class="tag">Grading · for instructors and TAs</span>
         <span class="go">Open the tool →</span>
       </a>
     </div>

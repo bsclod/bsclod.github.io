@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade Distribution Plot Maker (McMaster 12-point scale)</title>
+<meta name="description" content="Paste a column of grades from Excel and get a letter-grade distribution bar chart on the McMaster 12-point scale. Runs in your browser; nothing is uploaded.">
+<style>
+  :root {
+    --accent: #7A003C;
+    --accent-soft: #f6e9ef;
+    --ink: #1f1f24;
+    --muted: #63636e;
+    --line: #e3e3e8;
+    --bg: #fafafa;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+  }
+  header { background: var(--accent); color: #fff; padding: 22px 20px 18px; }
+  header h1 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; opacity: 0.85; font-size: 0.95rem; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px; }
+
+  .layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+  h2 { font-size: 1.02rem; margin: 0 0 10px; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 5px; }
+  label:first-child { margin-top: 0; }
+  .hint { font-weight: 400; color: var(--muted); }
+  textarea, input[type=text], input[type=number], select {
+    width: 100%; padding: 8px 10px; font-size: 0.95rem; font-family: inherit;
+    border: 1px solid #c9c9d1; border-radius: 7px; background: #fff; color: var(--ink);
+  }
+  textarea { height: 190px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 0.9rem; margin: 10px 0 0; }
+  .check input { margin-top: 3px; }
+  input[type=color] { width: 44px; height: 34px; padding: 2px; border: 1px solid #c9c9d1; border-radius: 7px; background: #fff; vertical-align: middle; }
+  .colour-row { display: flex; gap: 10px; align-items: center; }
+  .colour-row button { font-size: 0.8rem; padding: 5px 9px; }
+
+  .status { font-size: 0.88rem; margin-top: 10px; color: var(--muted); }
+  .status.warn { color: #8a4b00; }
+  .privacy { font-size: 0.82rem; color: var(--muted); background: #f3f6f3; border: 1px solid #dfe8df; border-radius: 8px; padding: 9px 11px; margin-top: 14px; }
+
+  button {
+    font: inherit; font-size: 0.9rem; padding: 7px 13px; border-radius: 7px;
+    border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer;
+  }
+  button:hover { background: var(--accent-soft); }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:hover { background: #5e002e; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .linkish { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: 0.85rem; }
+  .linkish:hover { background: none; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; align-items: center; }
+  .toast { font-size: 0.85rem; color: var(--muted); }
+
+  .plot-wrap { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+  #plot { display: block; width: 100%; height: auto; }
+  .empty { color: var(--muted); text-align: center; padding: 70px 20px; font-size: 0.95rem; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat { background: #f6f6f8; border-radius: 8px; padding: 8px 10px; }
+  .stat .k { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .stat .v { font-size: 1.1rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+  th, td { padding: 5px 9px; text-align: right; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  td:first-child, th:first-child { text-align: center; font-weight: 650; }
+  .table-scroll { overflow-x: auto; }
+  #countTable tbody tr td { white-space: nowrap; }
+
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; padding: 10px 20px 30px; }
+  footer a { color: var(--accent); }
+  .credit { margin-top: 8px; }
+  @media (max-width: 520px) { main { padding: 12px; } .card { padding: 14px; } }
+</style>
+<script src="../analytics.js"></script>
+<script src="../site-bar.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Grade Distribution Plot Maker</h1>
+  <p>Paste a column of grades and get a letter-grade bar chart on the McMaster 12-point scale.</p>
+</header>
+
+<main>
+  <div class="layout">
+    <!-- ---------------- Inputs ---------------- -->
+    <div>
+      <section class="card">
+        <label for="data">Grades <span class="hint">(one per line; paste a column from Excel or Sheets)</span></label>
+        <textarea id="data" spellcheck="false" placeholder="85.5&#10;72&#10;91&#10;64.5&#10;…"></textarea>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" class="linkish" id="exampleBtn">Try example data</button>
+          <button type="button" class="linkish" id="clearBtn">Clear</button>
+        </div>
+
+        <label for="mode">The values are</label>
+        <select id="mode">
+          <option value="pct">Percentages (0–100)</option>
+          <option value="points">Points out of a total</option>
+          <option value="prop">Proportions (0–1)</option>
+        </select>
+        <div id="totalRow" hidden>
+          <label for="total">Total points</label>
+          <input id="total" type="number" min="0" step="any" value="50" inputmode="decimal">
+        </div>
+
+        <label for="rounding">Rounding before letter</label>
+        <select id="rounding">
+          <option value="none">None (84.9% is an A−)</option>
+          <option value="0">Nearest whole % (84.5% → A)</option>
+          <option value="1">Nearest 0.1%</option>
+        </select>
+
+        <label class="check"><input type="checkbox" id="dropZeros"> Leave out zeros (e.g., students who didn’t write)</label>
+
+        <div class="status" id="status" aria-live="polite"></div>
+        <div class="privacy">🔒 Your grades stay on your computer. Nothing you paste is uploaded, saved or counted.</div>
+      </section>
+
+      <section class="card">
+        <h2>Labels and style</h2>
+        <label for="title">Title</label>
+        <input id="title" type="text" value="Grade Distribution">
+        <label for="subtitle">Subtitle <span class="hint">(n is added automatically)</span></label>
+        <input id="subtitle" type="text" placeholder="e.g., Writers only">
+        <div class="row">
+          <div>
+            <label for="xlab">x-axis label</label>
+            <input id="xlab" type="text" value="Letter grade">
+          </div>
+          <div>
+            <label for="ylab">y-axis label</label>
+            <input id="ylab" type="text" value="Count">
+          </div>
+        </div>
+        <label for="colour">Bar colour</label>
+        <div class="colour-row">
+          <input id="colour" type="color" value="#5f9ea0">
+          <button type="button" id="resetColour">Reset</button>
+        </div>
+        <label class="check"><input type="checkbox" id="showPct" checked> Show percentages on bars</label>
+        <label class="check"><input type="checkbox" id="outline" checked> Outline bars</label>
+      </section>
+    </div>
+
+    <!-- ---------------- Output ---------------- -->
+    <div>
+      <section class="card">
+        <div class="plot-wrap" id="plotWrap">
+          <div class="empty" id="empty">Paste some grades on the left (or try the example data) and your plot will appear here.</div>
+          <div id="plotBox" hidden><svg id="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plotTitle"></svg></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="pngBtn" type="button" disabled>Download PNG</button>
+          <button id="svgBtn" type="button" disabled>Download SVG</button>
+          <button id="copyImgBtn" type="button" disabled>Copy image</button>
+          <span class="toast" id="toast"></span>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="card" id="tableCard" hidden>
+        <h2>Counts by grade</h2>
+        <div class="table-scroll">
+          <table id="countTable">
+            <thead><tr><th>Grade</th><th>Count</th><th>Percent</th><th>Cumulative ≥</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions"><button id="copyTableBtn" type="button">Copy table (paste into Excel)</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Uses McMaster's undergraduate 12-point scale (A+ 90–100, A 85–89, A− 80–84, B+ 77–79, B 73–76, B− 70–72,
+  C+ 67–69, C 63–66, C− 60–62, D+ 57–59, D 53–56, D− 50–52, F 0–49). Not an official McMaster tool.
+  <div class="credit">Made by Dr. Ben Sclodnick, McMaster University · <a href="../">More teaching tools</a></div>
+</footer>
+
+<script>
+// ---- Grading scale (lowest to highest, as plotted left to right) ----------
+const SCALE = [
+  { letter: "F",  min: 0 },  { letter: "D-", min: 50 }, { letter: "D",  min: 53 },
+  { letter: "D+", min: 57 }, { letter: "C-", min: 60 }, { letter: "C",  min: 63 },
+  { letter: "C+", min: 67 }, { letter: "B-", min: 70 }, { letter: "B",  min: 73 },
+  { letter: "B+", min: 77 }, { letter: "A-", min: 80 }, { letter: "A",  min: 85 },
+  { letter: "A+", min: 90 },
+];
+const DEFAULT_COLOUR = "#5f9ea0";
+const EPS = 1e-9;
+const FONT = "'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif";
+const $ = id => document.getElementById(id);
+
+function roundTo(x, d) { const f = Math.pow(10, d); return Math.round((x + Number.EPSILON) * f) / f; }
+function letterIndex(pct, rounding) {
+  const p = rounding === "none" ? pct : roundTo(pct, parseInt(rounding, 10));
+  for (let i = SCALE.length - 1; i >= 0; i--) if (p + EPS >= SCALE[i].min) return i;
+  return 0;
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// ---- Parsing --------------------------------------------------------------
+function parse(text) {
+  const values = [], ignored = [];
+  // Cells from Excel arrive separated by newlines (a column) or tabs (a row).
+  for (let tok of text.split(/[\r\n\t;]+/)) {
+    tok = tok.trim();
+    if (!tok) continue;
+    const cleaned = tok.replace(/%$/, "").replace(/,/g, "").trim();
+    const v = cleaned === "" ? NaN : Number(cleaned);
+    if (Number.isFinite(v)) values.push(v); else ignored.push(tok);
+  }
+  return { values, ignored };
+}
+
+// ---- Stats ----------------------------------------------------------------
+function summary(pcts) {
+  const n = pcts.length, s = [...pcts].sort((a, b) => a - b);
+  const mean = s.reduce((a, b) => a + b, 0) / n;
+  const median = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  const sd = n > 1 ? Math.sqrt(s.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+  return { n, mean, median, sd, min: s[0], max: s[n - 1] };
+}
+
+// ---- Plot (hand-built SVG so downloads are crisp and editable) -------------
+const W = 760, H = 470;
+const M = { l: 70, r: 18, t: 84, b: 70 };
+
+function niceStep(maxVal) {
+  const raw = maxVal / 3.5, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / mag;
+  return Math.max(1, (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag);
+}
+
+function drawPlot(counts, n, opts) {
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const maxC = Math.max(...counts, 1);
+  const labelRoom = opts.showPct ? 46 : 26;           // px above the tallest bar for its labels
+  const yTop = maxC * ph / (ph - labelRoom);
+  const step = niceStep(maxC);
+  const y = v => M.t + ph - (v / yTop) * ph;
+  const band = pw / counts.length, bw = band * 0.8;
+  const subtitle = (opts.subtitle ? opts.subtitle.trim() + " " : "") + (opts.subtitle ? `(n = ${n})` : `n = ${n}`);
+
+  let g = "";
+  g += `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
+  // title + subtitle, left-aligned with the plot like ggplot
+  g += `<text id="plotTitle" x="${M.l}" y="36" font-size="28" fill="#000">${esc(opts.title)}</text>`;
+  g += `<text x="${M.l}" y="63" font-size="17" fill="#000">${esc(subtitle)}</text>`;
+  // bars + labels
+  counts.forEach((c, i) => {
+    const cx = M.l + band * i + band / 2, top = y(c);
+    if (c > 0) g += `<rect x="${(cx - bw / 2).toFixed(2)}" y="${top.toFixed(2)}" width="${bw.toFixed(2)}" height="${(M.t + ph - top).toFixed(2)}" fill="${opts.colour}"${opts.outline ? ' stroke="#1f1f1f" stroke-width="1.3"' : ""}/>`;
+    const pct = n ? Math.round(c / n * 100) : 0;
+    if (opts.showPct) {
+      g += `<text x="${cx.toFixed(2)}" y="${(top - 24).toFixed(2)}" text-anchor="middle" font-size="16" fill="#000">${c}</text>`;
+      g += `<text x="${cx.toFixed(2)}" y="${(top - 6).toFixed(2)}" text-anchor="middle" font-size="16" fill="#000">(${pct}%)</text>`;
+    } else {
+      g += `<text x="${cx.toFixed(2)}" y="${(top - 6).toFixed(2)}" text-anchor="middle" font-size="16" fill="#000">${c}</text>`;
+    }
+    // x tick + label
+    g += `<line x1="${cx.toFixed(2)}" x2="${cx.toFixed(2)}" y1="${M.t + ph}" y2="${M.t + ph + 5}" stroke="#000" stroke-width="1.6"/>`;
+    g += `<text x="${cx.toFixed(2)}" y="${M.t + ph + 23}" text-anchor="middle" font-size="17" fill="#000">${SCALE[i].letter.replace("-", "\u2212")}</text>`;
+  });
+  // y axis ticks
+  for (let t = 0; t <= yTop + EPS; t += step) {
+    const yy = y(t).toFixed(2);
+    g += `<line x1="${M.l - 5}" x2="${M.l}" y1="${yy}" y2="${yy}" stroke="#000" stroke-width="1.6"/>`;
+    g += `<text x="${M.l - 9}" y="${(+yy + 5).toFixed(2)}" text-anchor="end" font-size="17" fill="#000">${+t.toFixed(6)}</text>`;
+  }
+  // axis lines (classic theme: left + bottom only)
+  g += `<line x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${M.t + ph}" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>`;
+  g += `<line x1="${M.l}" x2="${M.l + pw}" y1="${M.t + ph}" y2="${M.t + ph}" stroke="#000" stroke-width="1.6" stroke-linecap="square"/>`;
+  // axis titles
+  g += `<text x="${M.l + pw / 2}" y="${H - 12}" text-anchor="middle" font-size="21" fill="#000">${esc(opts.xlab)}</text>`;
+  g += `<text transform="translate(20 ${M.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="21" fill="#000">${esc(opts.ylab)}</text>`;
+
+  const svg = $("plot");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W); svg.setAttribute("height", H);
+  svg.setAttribute("font-family", FONT);
+  svg.innerHTML = g;
+}
+
+// ---- Main update -----------------------------------------------------------
+let current = null;
+
+function readOpts() {
+  return {
+    mode: $("mode").value,
+    total: parseFloat($("total").value),
+    rounding: $("rounding").value,
+    dropZeros: $("dropZeros").checked,
+    title: $("title").value,
+    subtitle: $("subtitle").value,
+    xlab: $("xlab").value,
+    ylab: $("ylab").value,
+    colour: $("colour").value,
+    showPct: $("showPct").checked,
+    outline: $("outline").checked,
+  };
+}
+
+function update() {
+  const o = readOpts();
+  $("totalRow").hidden = o.mode !== "points";
+  const { values, ignored } = parse($("data").value);
+  const msgs = [];
+  let warn = false;
+
+  if (o.mode === "points" && !(o.total > 0)) {
+    show(null, "Enter the total points the grades are out of.", true); return;
+  }
+  let raw = values;
+  let zeros = 0;
+  if (o.dropZeros) { zeros = raw.filter(v => v === 0).length; raw = raw.filter(v => v !== 0); }
+  const negatives = raw.filter(v => v < 0).length;
+  raw = raw.filter(v => v >= 0);
+  const toPct = v => o.mode === "pct" ? v : o.mode === "prop" ? v * 100 : v / o.total * 100;
+  const pcts = raw.map(toPct);
+
+  if (!values.length && !ignored.length) { show(null, ""); return; }
+  if (!pcts.length) { show(null, "No usable numbers found yet.", true); return; }
+
+  msgs.push(`<strong>${pcts.length}</strong> grade${pcts.length === 1 ? "" : "s"} plotted.`);
+  if (zeros) msgs.push(`${zeros} zero${zeros === 1 ? "" : "s"} left out.`);
+  if (ignored.length) {
+    const shown = ignored.slice(0, 4).map(t => `“${esc(t.length > 18 ? t.slice(0, 18) + "…" : t)}”`).join(", ");
+    msgs.push(`Skipped ${ignored.length} entr${ignored.length === 1 ? "y that isn't a number" : "ies that aren't numbers"}: ${shown}${ignored.length > 4 ? ", …" : ""}.`);
+  }
+  if (negatives) { msgs.push(`Skipped ${negatives} negative value${negatives === 1 ? "" : "s"}.`); warn = true; }
+  const over = pcts.filter(p => p > 100 + EPS).length;
+  if (over) { msgs.push(`${over} grade${over === 1 ? " is" : "s are"} above 100% (counted as A+). Is the total right?`); warn = true; }
+  if (o.mode === "pct" && pcts.length >= 3 && Math.max(...raw) <= 1) {
+    msgs.push(`All values are 1 or less. If they're proportions, choose “Proportions (0–1)”.`); warn = true;
+  }
+
+  const counts = new Array(SCALE.length).fill(0);
+  pcts.forEach(p => counts[letterIndex(p, o.rounding)]++);
+  current = { counts, n: pcts.length, opts: o, stats: summary(pcts) };
+  show(current, msgs.join(" "), warn);
+}
+
+function show(res, msg, warn) {
+  $("status").innerHTML = msg || "";
+  $("status").className = "status" + (warn ? " warn" : "");
+  const has = !!res;
+  $("plotBox").hidden = !has; $("empty").hidden = has; $("tableCard").hidden = !has;
+  ["pngBtn", "svgBtn", "copyImgBtn"].forEach(id => $(id).disabled = !has);
+  if (!has) { current = null; $("stats").innerHTML = ""; return; }
+
+  drawPlot(res.counts, res.n, res.opts);
+
+  const s = res.stats, f = v => v.toFixed(1) + "%";
+  $("stats").innerHTML = [["n", s.n], ["Mean", f(s.mean)], ["Median", f(s.median)], ["SD", f(s.sd)], ["Min", f(s.min)], ["Max", f(s.max)]]
+    .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  let cum = 0;
+  const rows = [];
+  for (let i = SCALE.length - 1; i >= 0; i--) {
+    cum += res.counts[i];
+    rows.push(`<tr><td>${SCALE[i].letter.replace("-", "\u2212")}</td><td>${res.counts[i]}</td><td>${(res.counts[i] / res.n * 100).toFixed(1)}%</td><td>${(cum / res.n * 100).toFixed(1)}%</td></tr>`);
+  }
+  $("countTable").querySelector("tbody").innerHTML = rows.join("");
+}
+
+// ---- Export ----------------------------------------------------------------
+function svgString() {
+  const clone = $("plot").cloneNode(true);
+  clone.removeAttribute("aria-labelledby");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+}
+function fileBase() {
+  const t = ($("title").value || "grade-distribution").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return t || "grade-distribution";
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+function pngBlob(scale = 3) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([svgString()], { type: "image/svg+xml" }));
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = W * scale; c.height = H * scale;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("PNG failed")), "image/png");
+    };
+    img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+function flash(msg) {
+  $("toast").textContent = msg;
+  clearTimeout(flash.t); flash.t = setTimeout(() => $("toast").textContent = "", 2600);
+}
+
+$("pngBtn").addEventListener("click", async () => {
+  try { download(await pngBlob(3), fileBase() + ".png"); trackEvent("grade-dist/png", "Grade plot: downloaded PNG"); }
+  catch (e) { flash("Couldn't make the PNG. Try Download SVG."); }
+});
+$("svgBtn").addEventListener("click", () => {
+  download(new Blob([svgString()], { type: "image/svg+xml" }), fileBase() + ".svg");
+  trackEvent("grade-dist/svg", "Grade plot: downloaded SVG");
+});
+$("copyImgBtn").addEventListener("click", async () => {
+  try {
+    if (!window.ClipboardItem) throw new Error("no clipboard images");
+    // Safari needs the promise passed straight into ClipboardItem
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob(3) })]);
+    flash("Copied. Paste into your slides or a document.");
+    trackEvent("grade-dist/copy-image", "Grade plot: copied image");
+  } catch (e) { flash("This browser can't copy images. Use Download PNG instead."); }
+});
+$("copyTableBtn").addEventListener("click", async () => {
+  if (!current) return;
+  const lines = [["Grade", "Count", "Percent", "Cumulative at or above"].join("\t")];
+  let cum = 0;
+  for (let i = SCALE.length - 1; i >= 0; i--) {
+    cum += current.counts[i];
+    lines.push([SCALE[i].letter, current.counts[i], (current.counts[i] / current.n * 100).toFixed(1) + "%", (cum / current.n * 100).toFixed(1) + "%"].join("\t"));
+  }
+  try { await navigator.clipboard.writeText(lines.join("\n")); flash("Table copied."); }
+  catch (e) { flash("Couldn't copy the table."); }
+  trackEvent("grade-dist/copy-table", "Grade plot: copied table");
+});
+
+// ---- Example data (made up; roughly a typical midterm) --------------------
+$("exampleBtn").addEventListener("click", () => {
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const normal = () => Math.sqrt(-2 * Math.log(rand())) * Math.cos(2 * Math.PI * rand());
+  const vals = [];
+  for (let i = 0; i < 160; i++) {
+    let v = 74 + 13 * normal();
+    v = Math.max(18, Math.min(100, v));
+    vals.push((Math.round(v * 2) / 2).toString());
+  }
+  $("data").value = vals.join("\n");
+  $("mode").value = "pct";
+  if ($("title").value === "Grade Distribution" || !$("title").value) $("title").value = "Example Midterm Grade Distribution";
+  update();
+});
+$("clearBtn").addEventListener("click", () => { $("data").value = ""; update(); $("data").focus(); });
+$("resetColour").addEventListener("click", () => { $("colour").value = DEFAULT_COLOUR; update(); });
+
+["data", "total", "title", "subtitle", "xlab", "ylab", "colour"].forEach(id => $(id).addEventListener("input", update));
+["mode", "rounding", "dropZeros", "showPct", "outline"].forEach(id => $(id).addEventListener("change", update));
+update();
+</script>
+</body>
+</html>

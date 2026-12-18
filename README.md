@@ -7,6 +7,7 @@ Hosted with GitHub Pages.
 | Homepage | `index.html` |
 | ANOVA, step by step | `anova-demo/` |
 | Points → percentage → letter grade | `grade-table/` |
+| Grade distribution plot maker | `grade-dist/` |
 
 ## Usage counts
 
@@ -15,6 +16,7 @@ Set your GoatCounter code at the top of that file; leave it empty to turn counti
 
 Besides page views, these actions are counted as events:
 - Grade table: copy table, download CSV, copy link, print
+- Grade plot maker: download PNG, download SVG, copy image, copy table (the grades themselves are never sent anywhere)
 - ANOVA demo: first time each of Demos 2–5 is opened in a visit (Demo 1 = the page view)
 - Homepage: CV, email and Psychology LIVE clicks
 - Every tool: clicks on the "Back to Dr. Ben Sclodnick's website" bar
